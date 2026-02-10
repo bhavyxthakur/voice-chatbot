@@ -2,19 +2,27 @@
 <html>
   <head>
     <title>Voice Bot</title>
+    <link rel="stylesheet" href="/public/style.css">
   </head>
   <body>
-    <h1>HTML is working</h1>
-    <p>This page is served by Express.</p>
-    
-    <button id="sendBtn">🎤 Talk</button>
-    <p id="status"></p>
-    <p id="reply"></p>
+  <div class="app">
+    <h1 class="title">🎙️ Voice Bot</h1>
+    <p class="subtitle">Speak. Listen. Converse.</p>
 
+    <button id="sendBtn" class="mic-btn">🎤 Talk</button>
 
+    <p id="status" class="status"></p>
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="/public/script.js"></script>
+    <div class="chat">
+      <div class="message bot">
+        <span class="label">Bot</span>
+        <p id="reply"></p>
+      </div>
+    </div>
+  </div>
 
-  </body>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/public/script.js"></script>
+</body>
+
 </html>

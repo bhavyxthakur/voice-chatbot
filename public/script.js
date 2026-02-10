@@ -2,7 +2,7 @@ console.log('script.js loaded');
 
   window.addEventListener('DOMContentLoaded', () => {
   document.body.style.backgroundColor = '#111';
-  document.body.style.color = '#0f0';
+  document.body.style.color = 'rgb(255, 25, 0)';
 
   function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
@@ -34,9 +34,11 @@ console.log('script.js loaded');
   recognition.interimResults = false;
 
   button.addEventListener('click', () => {
-    statusPara.textContent = 'Listening...';
-    recognition.start();
+  statusPara.textContent = 'Listening...';
+  button.style.boxShadow = '0 0 60px rgba(99,102,241,1)';
+  recognition.start();
   });
+
 
   recognition.onresult = event => {
     const text = event.results[0][0].transcript;

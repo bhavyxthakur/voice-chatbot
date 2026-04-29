@@ -1,28 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Voice-enabled chatbot powered by Dialogflow">
     <title>Voice Bot</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>">
     <link rel="stylesheet" href="/public/style.css">
   </head>
   <body>
   <div class="app">
-    <h1 class="title">🎙️ Voice Bot</h1>
+    <h1 class="title">Voice Bot</h1>
     <p class="subtitle">Speak. Listen. Converse.</p>
 
-    <button id="sendBtn" class="mic-btn">🎤 Talk</button>
+    <button id="sendBtn" class="mic-btn" aria-label="Start voice conversation">
+      <span aria-hidden="true">🎤</span> Talk
+    </button>
 
-    <p id="status" class="status"></p>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
 
-    <div class="chat">
-      <div class="message bot">
-        <span class="label">Bot</span>
-        <p id="reply"></p>
+    <div class="chat-container">
+      <div id="chatMessages" class="chat-messages" role="log" aria-live="polite">
+        <div class="message bot">
+          <span class="label">Bot</span>
+          <p>Hello! Click the button and start speaking.</p>
+        </div>
       </div>
+    </div>
+
+    <div class="text-input-container">
+      <input type="text" id="textInput" placeholder="Or type your message..." aria-label="Type your message">
+      <button id="sendTextBtn" aria-label="Send message">Send</button>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/public/script.js"></script>
 </body>
-
 </html>

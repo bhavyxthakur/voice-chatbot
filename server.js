@@ -2,16 +2,21 @@ const express = require('express');
 const app = express();
 const path = require('path');
 const http = require('http').createServer(app);
-const io = require('socket.io')(http);
+const io = require('socket.io')(http, {
+  cors: {
+    origin: process.env.CORS_ORIGIN || '*',
+    methods: ['GET', 'POST']
+  }
+});
 const dialogflow = require('@google-cloud/dialogflow');
 const { v4: uuidv4 } = require('uuid');
+require('dotenv').config();
 
 const sessionClient = new dialogflow.SessionsClient({
-  keyFilename: path.join(__dirname, 'dialogflow-key.json')
+  keyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS || path.join(__dirname, 'dialogflow-key.json')
 });
 
-const sessionId = uuidv4();
-const projectId = 'simple-chat-bot-nxlg'; 
+const defaultProjectId = process.env.PROJECT_ID || 'simple-chat-bot-nxlg'; 
 
 
 
@@ -21,7 +26,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-async function getAIReply(text) {
+async function getAIReply(text, projectId, sessionId) {
   const sessionPath = sessionClient.projectAgentSessionPath(
     projectId,
     sessionId
@@ -31,7 +36,7 @@ async function getAIReply(text) {
     session: sessionPath,
     queryInput: {
       text: {
-        text,
+        text: text.substring(0, 500),
         languageCode: 'en-US'
       }
     }
@@ -42,21 +47,41 @@ async function getAIReply(text) {
 }
 
 io.on('connection', socket => {
-  console.log('User connected');
+  const sessionId = uuidv4();
+  console.log('User connected:', socket.id);
 
   socket.on('user-message', async msg => {
-  console.log('User said:', msg);
+    if (!msg || typeof msg !== 'string' || !msg.trim()) {
+      socket.emit('server-reply', 'Please say something.');
+      return;
+    }
 
-  try {
-    const reply = await getAIReply(msg);
-    socket.emit('server-reply', reply || "I didn't understand that.");
-  } catch (err) {
-    console.error(err);
-    socket.emit('server-reply', 'AI error occurred.');
-  }
+    console.log(`User ${socket.id} said:`, msg);
+
+    try {
+      const reply = await getAIReply(msg.trim(), defaultProjectId, sessionId);
+      socket.emit('server-reply', reply || "I didn't understand that.");
+    } catch (err) {
+      console.error(`Dialogflow error for user ${socket.id}:`, err.message);
+      socket.emit('server-reply', 'Sorry, I encountered an error processing your request.');
+    }
+  });
+
+  socket.on('disconnect', () => {
+    console.log('User disconnected:', socket.id);
   });
 });
 
-http.listen(3000, () => {
-  console.log('server started...');
+const PORT = process.env.PORT || 3000;
+
+http.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+process.on('SIGTERM', () => {
+  io.close();
+  http.close(() => {
+    console.log('Server shut down gracefully');
+    process.exit(0);
+  });
 });
